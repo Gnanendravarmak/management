@@ -1,0 +1,5 @@
+const BASE = import.meta.env.VITE_API_URL ?? 'http://127.0.0.1:3000';
+export type Task = {id:string;title:string;description:string;status:'todo'|'in_progress'|'done';priority:'low'|'medium'|'high';assigned_to:string|null;created_by:string;created_at:string;updated_at:string};
+export type MyTasks = {user:{email:string;role:'admin'|'staff'};tasks:Task[];summary:{total_assigned_tasks:number};cache:{hit:boolean}};
+export async function api<T>(path:string, options:RequestInit={}, token?:string):Promise<T>{const headers=new Headers(options.headers);if(options.body)headers.set('Content-Type','application/json');if(token)headers.set('Authorization',`Bearer ${token}`);const res=await fetch(`${BASE}${path}`,{...options,headers});const data=await res.json().catch(()=>({message:res.statusText}));if(!res.ok)throw new Error(data.message??`Request failed (${res.status})`);return data as T;}
+export function decodeRole(token:string):'admin'|'staff'{try{const payload=JSON.parse(atob(token.split('.')[1].replace(/-/g,'+').replace(/_/g,'/')));return payload.role==='admin'?'admin':'staff'}catch{return 'staff'}}
